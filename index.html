@@ -6,10 +6,7 @@
 <style>
   html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
   #stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
-  .slide {
-    position: absolute; inset: 0; overflow: hidden;
-    transition: transform .45s ease, opacity .45s ease;
-  }
+  .slide { position: absolute; inset: 0; overflow: hidden; }
   .slide img {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
     user-select: none; -webkit-user-drag: none;
@@ -18,7 +15,7 @@
   }
   .slide img.dragging { cursor: grabbing; transition: none; }
   #progressTrack { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,.12); z-index: 25; }
-  #progressBar { height: 100%; width: 0%; background: #4da8ff; transition: width .35s ease; }
+  #progressBar { height: 100%; width: 0%; background: #ff9800; transition: width .35s ease; }
   #counter { position: fixed; right: 16px; bottom: 12px; color: #aaa; font: 14px/1 sans-serif; user-select: none; z-index: 20; }
   #hint { position: fixed; left: 16px; bottom: 12px; color: #666; font: 12px/1 sans-serif; user-select: none; z-index: 20; }
   .nav {
@@ -64,41 +61,29 @@ function makeSlide(n) {
   return wrap;
 }
 
-let curEl = makeSlide(1);
+const curEl = makeSlide(1);
 stage.appendChild(curEl);
 counter.textContent = '1 / ' + total;
 updateProgress();
 
-function go(n, dir) {
+function go(n) {
   n = Math.min(Math.max(n, 1), total);
   if (n === cur) return;
   zoom = 1; panX = 0; panY = 0;
-  const nextEl = makeSlide(n);
-  nextEl.style.transform = 'translateY(' + (dir > 0 ? 100 : -100) + '%)';
-  nextEl.style.opacity = '0';
-  stage.appendChild(nextEl);
-  const prevEl = curEl;
-  requestAnimationFrame(() => {
-    prevEl.style.transform = 'translateY(' + (dir > 0 ? -30 : 30) + '%)';
-    prevEl.style.opacity = '0';
-    nextEl.style.transform = 'translateY(0)';
-    nextEl.style.opacity = '1';
-  });
-  setTimeout(() => prevEl.remove(), 500);
-  curEl = nextEl;
   cur = n;
+  curEl.querySelector('img').src = srcOf(cur);
   counter.textContent = cur + ' / ' + total;
   updateProgress();
 }
 
-document.getElementById('prevBtn').addEventListener('click', () => go(cur - 1, -1));
-document.getElementById('nextBtn').addEventListener('click', () => go(cur + 1, 1));
+document.getElementById('prevBtn').addEventListener('click', () => go(cur - 1));
+document.getElementById('nextBtn').addEventListener('click', () => go(cur + 1));
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') go(cur + 1, 1);
-  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1, -1);
-  else if (e.key === 'Home') go(1, -1);
-  else if (e.key === 'End') go(total, 1);
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') go(cur + 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1);
+  else if (e.key === 'Home') go(1);
+  else if (e.key === 'End') go(total);
   else if (e.key === 'f' || e.key === 'F') {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen();
     else document.exitFullscreen();
